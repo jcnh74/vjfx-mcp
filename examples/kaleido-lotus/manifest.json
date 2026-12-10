@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1",
+  "apiVersion": "1.0",
+  "id": "kaleido-lotus",
+  "name": "Kaleido Lotus",
+  "version": "1.0.0",
+  "author": { "name": "VJFX", "url": "https://vjfx.io" },
+  "license": "MIT",
+  "description": "Kaleidoscopic fractal petals that breathe with the bass.",
+  "tags": ["kaleidoscope", "fractal", "example"],
+  "tier": "shader",
+  "entry": "shader.frag",
+  "render": { "resolutionScale": 1, "audio": true },
+  "controls": [
+    { "title": "Shape", "ctls": [
+      { "key": "petals", "label": "Petals", "type": "slider", "min": 3, "max": 16, "step": 1, "default": 8 },
+      { "key": "scale", "label": "Scale", "type": "slider", "min": 0.3, "max": 3, "step": 0.01, "default": 1.2 },
+      { "key": "speed", "label": "Speed", "type": "slider", "min": 0, "max": 2, "step": 0.01, "default": 0.3 }
+    ]},
+    { "title": "Colour", "ctls": [
+      { "key": "tint", "label": "Tint", "type": "color", "default": "#ffd2a0" },
+      { "key": "pulse", "label": "Audio pulse", "type": "slider", "min": 0, "max": 2, "step": 0.01, "default": 0.6 }
+    ]}
+  ],
+  "dynamicsKeys": ["speed", "pulse"],
+  "presets": {
+    "Calm": { "speed": 0.12, "pulse": 0.2, "petals": 6 },
+    "Bloom": { "speed": 0.5, "pulse": 1.4, "petals": 12, "tint": "#ff9ad5" }
+  }
+}

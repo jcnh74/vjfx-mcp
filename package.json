@@ -1,0 +1,65 @@
+{
+  "name": "vjfx-mcp",
+  "version": "1.2.0",
+  "mcpName": "io.github.jcnh74/vjfx-mcp",
+  "description": "MCP server for VJFX, the Mac app for real-time audio-reactive visuals: let your AI scaffold, validate, preview and write VJFX modes.",
+  "license": "MIT",
+  "author": "John Hanusek",
+  "homepage": "https://vjfx.io/mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jcnh74/vjfx-mcp.git"
+  },
+  "bugs": {
+    "email": "support@vjfx.io"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "vjfx",
+    "vj",
+    "visuals",
+    "glsl",
+    "shader",
+    "audio-reactive",
+    "macos"
+  ],
+  "type": "module",
+  "bin": {
+    "vjfx-mcp": "tools/vjfx-mcp/server.ts",
+    "vjfx-mode": "tools/vjfx-mcp/cli.ts"
+  },
+  "files": [
+    "src",
+    "tools",
+    "scripts",
+    "!scripts/check-server-json.ts",
+    "!scripts/smoke-stdio.ts",
+    "examples",
+    "server.json",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "bun": ">=1.1.0"
+  },
+  "scripts": {
+    "start": "bun tools/vjfx-mcp/server.ts --stdio",
+    "http": "bun tools/vjfx-mcp/server.ts --http",
+    "mode": "bun tools/vjfx-mcp/cli.ts",
+    "test": "bun test tests/",
+    "typecheck": "tsc --noEmit",
+    "check:server-json": "bun scripts/check-server-json.ts",
+    "check": "bun run typecheck && bun test tests/ && bun run check:server-json && bun run smoke",
+    "build:binary": "bun build --compile tools/vjfx-mcp/server.ts --outfile build/vjfx-mcp",
+    "smoke": "bun scripts/smoke-stdio.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.jcnh74/vjfx-mcp",
+  "title": "VJFX MCP",
+  "description": "Let AI build and validate VJFX audio-reactive visual modes on your Mac. Local stdio, MIT, free.",
+  "websiteUrl": "https://vjfx.io/mcp",
+  "repository": {
+    "url": "https://github.com/jcnh74/vjfx-mcp",
+    "source": "github"
+  },
+  "version": "1.2.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "vjfx-mcp",
+      "version": "1.2.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "named",
+          "name": "--stdio"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "VJFX_MODES_DIR",
+          "description": "Folder where VJFX modes are read and written. Defaults to ~/Documents/VJFX/Modes. Use a sandbox folder for first tries.",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "VJFX_ENGINE_URL",
+          "description": "Loopback URL of a running VJFX engine for read-only inspection (the app listens on http://127.0.0.1:5300). Preview and render tools use a separate test engine on 127.0.0.1:5720.",
+          "isRequired": false,
+          "format": "string",
+          "default": "http://127.0.0.1:5720"
+        },
+        {
+          "name": "VJFX_DIRECTOR_DIR",
+          "description": "Folder for auto-director sessions, your licensed audio (in an audio/ subfolder) and renders. Defaults to ~/Movies/VJFX/Director.",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
