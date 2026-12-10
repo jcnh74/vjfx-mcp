@@ -304,7 +304,6 @@ export function runDirectorTake(opts: {
   }
   if (opts.confirm !== true) return fail('start plays audio and records a take on the TEST engine: pass confirm: true', 'confirm');
   if (fs.existsSync(path.join(loc.abs, 'session.json'))) { const d = readSession(loc.abs); if (d.jobs.take && alive(d.jobs.take.pid)) return fail(`session ${d.id} already has a take running (pid ${d.jobs.take.pid})`, 'busy'); }
-  const cmd = jobCommand('--director-take'); if (!cmd) return fail('cannot locate the vjfx-mcp entry point to start the take job', 'runner-unavailable');
   const eng = engineFor(opts.url, opts.osc_port); if (!eng.ok) return eng;
   const format = opts.format ?? '16:9@4k';
   if (!(TAKE_FORMATS as readonly unknown[]).includes(format)) return fail(`format must be one of ${TAKE_FORMATS.join(', ')}`, 'bad-args');
@@ -315,6 +314,8 @@ export function runDirectorTake(opts: {
   if (kind === 'dry' && !numIn(dry, 5, 120)) return fail('dry needs dry_seconds 5..120', 'bad-args');
   const a = resolveAudio(opts.audio, opts.dir); if (!a.ok) return a;
   const audioAbs = a.abs;
+  // Validate-first: arguments, session and audio were checked above; the job's own availability comes last, before anything is created.
+  const cmd = jobCommand('--director-take'); if (!cmd) return fail('cannot locate the vjfx-mcp entry point to start the take job', 'runner-unavailable');
   const t = needTools(['ffmpeg', 'ffprobe', 'afplay']); if (t) return t;
   fs.mkdirSync(loc.abs, { recursive: true });
   const id = opts.session as string; const seed = (opts.seed as number | undefined) ?? Math.floor(Math.random() * 1e9);
@@ -354,8 +355,6 @@ export function renderFormats(opts: { action?: unknown; session?: unknown; forma
   if (doc.jobs.take && alive(doc.jobs.take.pid)) return fail('the take is still recording; wait for run_director_take status done', 'busy');
   if (doc.jobs.render && alive(doc.jobs.render.pid)) return fail('a render is already running for this session', 'busy');
   if (doc.source.dryRun || (doc.source.kind as string) === 'dry') return fail('a dry run has no recorded take to render', 'no-take');
-  const cmd = jobCommand('--director-render'); if (!cmd) return fail('cannot locate the vjfx-mcp entry point to start the render job', 'runner-unavailable');
-  const t = needTools(['ffmpeg', 'ffprobe']); if (t) return t;
   const eng = engineFor(opts.url ?? `http://127.0.0.1:${doc.engine.http}`, doc.engine.osc); if (!eng.ok) return eng;
   const formats = opts.formats ?? [...RENDER_FORMATS];
   if (!Array.isArray(formats) || !formats.length || !formats.every((f) => (RENDER_FORMATS as readonly string[]).includes(f))) return fail(`formats must be a non-empty subset of ${RENDER_FORMATS.join(', ')}`, 'bad-args');
@@ -367,6 +366,10 @@ export function renderFormats(opts: { action?: unknown; session?: unknown; forma
   };
   const hl = spanOf(opts.highlight, 60, [0, 40], 'highlight'); if (!Array.isArray(hl)) return hl;
   const ct = spanOf(opts.cut, 120, [0, 60], 'cut'); if (!Array.isArray(ct)) return ct;
+  // Every argument and the session are validated above; only now check that the job can actually run (validate-first,
+  // the order run_director_take already uses). A bad argument is reported as bad-args even on a Mac without ffmpeg.
+  const cmd = jobCommand('--director-render'); if (!cmd) return fail('cannot locate the vjfx-mcp entry point to start the render job', 'runner-unavailable');
+  const t = needTools(['ffmpeg', 'ffprobe']); if (t) return t;
   const prefix = `VJFX-director_${doc.id}`;
   const args = ['--http', String(eng.http), '--session-dir', loc.abs, '--prefix', prefix, '--formats', (formats as string[]).join(','), '--highlight', `${hl[0]}:${hl[1]}`, '--cut', `${ct[0]}:${ct[1]}`, '--max-vertical', '180'];
   if (opts.strip_audio === true) args.push('--strip-audio');

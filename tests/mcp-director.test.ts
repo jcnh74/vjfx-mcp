@@ -1,7 +1,7 @@
 // vjfx-mcp auto-director service (src/modes/mcpDirector.ts, src/modes/directorStyle.ts): style validation and the
 // locked reference gesture, offline planning under the pacing rules, and the security gates (paths confined to the
 // director root, no shell, no streaming-app control, the official engine refused). No engine is started.
-import { describe, test, expect, beforeEach, afterEach } from 'bun:test';
+import { describe, test, expect, beforeEach, afterEach, spyOn } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -179,6 +179,29 @@ describe('security gates', () => {
     fs.writeFileSync(path.join(dir, 'session.json'), JSON.stringify({ id: 's2', created: '', source: { kind: 'file', audio: 'a.wav' }, engine: { http: 6280, osc: 9780 }, format: '16:9@4k', seed: 1, jobs: {} }));
     expect((await call('render_formats', { action: 'start', session: 's2', formats: ['8k'] })).code).toBe('bad-args');
     expect((await call('render_formats', { action: 'start', session: 's2', highlight: { start: 0, seconds: 300 } })).code).toBe('bad-args');
+  });
+
+  test('arguments and session are validated before the external-tool check, so a Mac without ffmpeg still reports bad-args', async () => {
+    // Simulate a machine that has none of ffmpeg, ffprobe or afplay: hide only those files from the tool lookup
+    // (missingTools looks in /opt/homebrew/bin, /usr/local/bin and /usr/bin). Everything else is untouched.
+    const real = fs.existsSync;
+    const spy = spyOn(fs, 'existsSync').mockImplementation(((p: fs.PathLike) => (/\/(ffmpeg|ffprobe|afplay)$/.test(String(p)) ? false : real(p))) as typeof fs.existsSync);
+    try {
+      const dir = path.join(root, 'sessions', 's4'); fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, 'session.json'), JSON.stringify({ id: 's4', created: '', source: { kind: 'file', audio: 'a.wav' }, engine: { http: 6280, osc: 9780 }, format: '16:9@4k', seed: 1, jobs: {} }));
+      // bad arguments: the argument error wins over the missing tool
+      expect((await call('render_formats', { action: 'start', session: 's4', formats: ['8k'] })).code).toBe('bad-args');
+      expect((await call('render_formats', { action: 'start', session: 's4', highlight: { start: 0, seconds: 300 } })).code).toBe('bad-args');
+      expect((await call('render_formats', { action: 'start', session: 's4', cut: { start: 0, seconds: 500 } })).code).toBe('bad-args');
+      expect((await call('render_formats', { action: 'start', session: 's4', url: 'http://127.0.0.1:5300' })).code).toBe('official-engine');
+      expect((await call('render_formats', { action: 'start', session: 'nope' })).code).toBe('no-session');
+      // valid arguments: now the missing tool is the answer, and nothing was spawned or recorded
+      expect((await call('render_formats', { action: 'start', session: 's4' })).code).toBe('needs-tool');
+      expect(JSON.parse(fs.readFileSync(path.join(dir, 'session.json'), 'utf8')).jobs.render).toBeUndefined();
+      // the take tool: same order (its argument and audio checks already ran before the tool check)
+      expect((await call('run_director_take', { action: 'start', session: 's5', confirm: true, source: 'stream', audio: 'x.wav' })).code).toBe('bad-args');
+      expect((await call('run_director_take', { action: 'start', session: 's5', confirm: true, source: 'file', audio: 'missing.wav' })).code).toBe('no-audio');
+    } finally { spy.mockRestore(); }
   });
 
   test('no shell: the service and the runners only use argv-array child processes', () => {
