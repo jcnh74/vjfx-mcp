@@ -185,6 +185,12 @@ bun run build:binary  # optional: a single compiled executable in build/
 
 Layout: `src/modes/` is the server (tools, validator, quality gates, director service), `tools/vjfx-mcp/` holds the entry points and the test-engine launcher, `scripts/` holds the auto-director runner and its pure core, plus `tests/` and `examples/`. `src/modes/appLineup.ts` mirrors VJFX's mode names and is regenerated when a VJFX release adds or retires a mode.
 
+## On Glama
+
+[![jcnh74/vjfx-mcp MCP server](https://glama.ai/mcp/servers/jcnh74/vjfx-mcp/badges/score.svg)](https://glama.ai/mcp/servers/jcnh74/vjfx-mcp)
+
+This server is listed on [Glama](https://glama.ai/mcp/servers/jcnh74/vjfx-mcp), where you can browse its tools, check its quality score and test it online with the [MCP Inspector](https://glama.ai/mcp/inspector).
+
 ## License
 
 [MIT](LICENSE). Two small data files in `scripts/lib/` carry their own notices, in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). VJFX itself is a separate product; this server is not affiliated with any AI vendor.
